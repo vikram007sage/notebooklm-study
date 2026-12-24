@@ -2,6 +2,7 @@
 <title>Attention, explained · Independent NotebookLM study concept</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1050px;background:#f6f7fc;color:#202942;font:17px/1.6 system-ui;padding:4vw}header,nav{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:12px}header{padding-bottom:22px;border-bottom:1px solid #ccd2e3;font-size:14px}main{display:grid;grid-template-columns:2fr 1fr;gap:30px;margin:6vh 0}article,aside{padding:28px;background:white;border-radius:24px}aside{background:#e6eafa;align-self:start}h1,h2,h3{line-height:1.14;font-weight:500;letter-spacing:-.04em;margin:12px 0}h1{font-size:clamp(32px,4vw,54px)}button,a{color:#263e93}button{border:0;cursor:pointer;padding:11px 18px;font:inherit;border-radius:26px;background:#ebeeff}button:hover,button:focus-visible,#play{background:#243b90;color:white}button:disabled{opacity:.45;cursor:default}#wave{height:86px;display:flex;gap:3px;align-items:center;margin:15px 0}i{width:1.4%;border-radius:5px;background:#7e90d6}.playing i{animation:talk .6s infinite alternate ease-in-out}@keyframes talk{to{transform:scaleY(.4)}}#answers button,aside button{display:block;text-align:left;margin:9px 0;width:100%;border-radius:13px}aside button{background:white}#feedback{color:#233e92}small{color:#445477}details{margin:15px 0}summary{cursor:pointer}@media(max-width:740px){main{grid-template-columns:1fr;margin:20px 0}article,aside{padding:18px}}@media(prefers-reduced-motion:reduce){.playing i{animation:none}}
+[hidden]{display:none!important}
 </style>
 <header><a href="index.html">← Teardown</a><b>Study room &nbsp; / &nbsp; Machine learning</b><span>Independent NotebookLM concept</span></header>
 <main><article><small id="step"></small><h1 id="heading"></h1><div id="wave" aria-hidden="true"></div>
@@ -31,7 +32,7 @@ function updateLog(){
  const due=initial.find(x=>Date.now()-x.time>=86400000&&!later.some(y=>y.item===x.item))
  $('follow').textContent=!initial.length?'Answer a question to schedule a check in 24 hours.':(due?'Ready for a check.':later.length+' checked after 24 hours · '+later.filter(x=>x.correct).length+' correct. '+(initial.some(x=>!later.some(y=>y.item===x.item))?'Return 24 hours after your first attempt on each item.':''))
  $('recall').hidden=!due
- $('recall').onclick=()=>{openLesson(due.item);test(true);$('quiz').scrollIntoView()}
+ $('recall').onclick=due?()=>{openLesson(due.item);test(true);$('quiz').scrollIntoView()}:null
  $('log').disabled=!historyLog.length
 }
 $('log').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(historyLog,null,2)],{type:'application/json'}));a.download='recall.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -67,5 +68,5 @@ $('play').onclick=()=>{
  u.onerror=()=>{if(token===id){stop();$('source').open=true;$('status').textContent='Audio unavailable. The transcript is ready.'}}
  speechSynthesis.speak(u)
 }
-window.addEventListener('pagehide',stop);openLesson(0)
+window.addEventListener('pagehide',stop);window.addEventListener('focus',updateLog);setInterval(updateLog,60000);openLesson(0)
 </script></html>
