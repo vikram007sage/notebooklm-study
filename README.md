@@ -4,6 +4,10 @@
 
 Students can finish a clear explanation without knowing whether they can recall it. Aryan Rajak compared four study workflows and built a three-part lesson with optional checkpoints, a mistake deck and a delayed check. This is an independent experiment, unaffiliated with Google.
 
+## Walkthrough
+
+Follow one concept from the audio player to a quiz, then return to a missed question. The four screens are reconstructions. The proposed changes are independent of Google. The [audio](https://support.google.com/gemininotebook/answer/16212820) and [practice](https://support.google.com/gemininotebook/answer/16958963) references describe the existing features.
+
 ## Try it
 
 Run `python -m http.server 8000 --directory web` and open http://localhost:8000. Play an excerpt or read the transcript, answer incorrectly and retry from the deck. A correct retry clears the card. Return with the same browser after 24 hours for a different question on the same concept. Download your attempts as JSON. The log stays in local storage and records a zero-based item number, timestamp, mode and correctness plus the question form.
