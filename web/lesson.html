@@ -8,7 +8,7 @@
 <nav><button id="play">Listen</button><button id="check">Test myself</button><button id="next">Skip ahead</button></nav>
 <p id="status" role="status"></p><details id="source" open><summary>Lesson transcript</summary><p id="text"></p><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need · §3.2 ↗</a></details>
 <section id="quiz" hidden><h2 id="question"></h2><div id="answers"></div><div id="feedback" aria-live="polite"></div></section></article>
-<aside><h2>Mistake deck</h2><p id="hint"></p><div id="deck"></div><small>Saved in this browser. A correct retry clears the card.</small><hr><h2>Tomorrow’s check</h2><p id="follow" aria-live="polite"></p><button id="recall" hidden>Recall without notes</button><p><button id="log">Download my attempts</button></p><small>Only question number, time, mode and correctness are saved here. Repeated questions can be easier through familiarity.</small></aside></main>
+<aside><h2>Mistake deck</h2><p id="hint"></p><div id="deck"></div><small>Saved in this browser. A correct retry clears the card.</small><hr><h2>Tomorrow’s check</h2><p id="follow" aria-live="polite"></p><button id="recall" hidden>Recall without notes</button><p><button id="log">Download my attempts</button></p><small>Only question number, time, mode and correctness are saved here. Tomorrow you will get a different question on the same concept. This is practice, not a controlled learning study.</small></aside></main>
 <footer><small>Three narrated excerpts written for this prototype. Uses the browser’s speech service. No sign-in required.</small></footer>
 <script>
 const $=id=>document.getElementById(id),lessons=[
@@ -36,19 +36,25 @@ function updateLog(){
 }
 $('log').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(historyLog,null,2)],{type:'application/json'}));a.download='recall.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 updateLog()
+const transferQuestions=[
+ ['Two tokens keep the same attention weights, but one value vector changes. What changes?', ['The output mixture','The query dimension','The number of heads'],0,'The weights multiply the values. A changed value with nonzero weight changes the output.'],
+ ['Key dimension rises from 64 to 256. What happens to the scaling divisor?', ['It stays at 8','It doubles to 16','It quadruples to 32'],1,'The square root of 256 is 16, twice the square root of 64.'],
+ ['Two heads each produce four numbers. How many are passed to the final projection after concatenation?', ['Four','Two','Eight'],2,'Joining two length-four vectors produces eight entries.']
+]
 function test(nextDay=false){
  delayed=nextDay===true
+ const [prompt,options,answer,explanation]=delayed?transferQuestions[i]:lessons[i].slice(2)
 
- stop();$('quiz').hidden=false;$('source').open=false;$('status').textContent='';$('question').textContent=lessons[i][2];$('answers').replaceChildren();$('feedback').textContent=''
- lessons[i][3].forEach((s,k)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{
- const ok=k===lessons[i][4];
- historyLog.push({item:i,time:Date.now(),mode:delayed?'next-day':'practice',correct:ok})
+ stop();$('quiz').hidden=false;$('source').open=false;$('status').textContent='';$('question').textContent=prompt;$('answers').replaceChildren();$('feedback').textContent=''
+ options.forEach((s,k)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>{
+ const ok=k===answer;
+ historyLog.push({form:delayed?'transfer-v1':'original',item:i,time:Date.now(),mode:delayed?'next-day':'practice',correct:ok})
  try{localStorage.setItem('recall-log-v1',JSON.stringify(historyLog))}catch{$('status').textContent='Storage unavailable. Download attempts before leaving.'}
  updateLog()
  saved=saved.filter(n=>n!==i);if(!ok)saved.push(i)
  try{localStorage.setItem('study-mistakes-v1',JSON.stringify(saved))}catch{$('status').textContent='Storage unavailable. Cards will last for this visit.'}
  for(const a of $('answers').children)a.disabled=true
- $('feedback').textContent=(ok?'Correct. ':'Saved for practice. ')+lessons[i][5];$('source').open=!ok;deck()
+ $('feedback').textContent=(ok?'Correct. ':'Saved for practice. ')+explanation;$('source').open=!ok;deck()
  const proceed=document.createElement('button');proceed.textContent=ok?(i===2?'Finish lesson':'Next excerpt'):'Try again';proceed.onclick=()=>{if(!ok)return test();if(i!==2)return openLesson(i+1);$('quiz').hidden=true;$('status').textContent=saved.length?'Lesson finished. Your missed questions are in the deck.':'Lesson finished. Try recalling the main idea tomorrow.'};$('feedback').append(document.createElement('br'),proceed)
  };$('answers').append(b)})
 }
