@@ -1,0 +1,13 @@
+# After the audio
+
+[Try the lesson](https://study-aryanrajak.vercel.app/lesson.html) · [Read the independent NotebookLM teardown](https://study-aryanrajak.vercel.app/)
+
+Students can finish a clear explanation without knowing whether they can recall it. Aryan Rajak compared four study workflows and built a three-part lesson with optional checkpoints, a mistake deck and a delayed check. This is an independent experiment, unaffiliated with Google.
+
+## Try it
+
+Run `python -m http.server 8000 --directory web` and open http://localhost:8000. Play an excerpt or read the transcript, answer incorrectly and retry from the deck. A correct retry clears the card. Return with the same browser after 24 hours for a repeat question. Download your attempts as JSON. The log stays in local storage and records a zero-based item number, timestamp, mode and correctness.
+
+## Decision and limitations
+
+Prompt coaching scored higher under assumed reach and effort. Audio checkpoints were chosen because they let a student practise recall without switching tools. A repeat question can measure familiarity. To test transfer, randomly assign the same lecture with or without checkpoints, then use unseen questions a day later. Report completion, missing follow-ups and blinded scores by group. No improvement in learning has been established.
